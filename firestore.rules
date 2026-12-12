@@ -1,0 +1,780 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedMember() {
+      return isSignedIn() &&
+        (
+          request.auth.token.email_verified == true ||
+          request.auth.token.firebase.sign_in_provider == 'phone' ||
+          request.auth.token.firebase.sign_in_provider == 'apple.com'
+        );
+    }
+
+    function isVerifiedOwner(uid) {
+      return isVerifiedMember() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function parentUserExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll([
+          'uid',
+          'name',
+          'email',
+          'level',
+          'targetExam',
+          'nativeLanguageCode',
+          'nativeLanguageName',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'level',
+          'targetExam',
+          'nativeLanguageCode',
+          'nativeLanguageName',
+          'country',
+          'stateRegion',
+          'avatarId',
+          'streakDays',
+          'bestStreakDays',
+          'wordsLearned',
+          'completedLessons',
+          'dailyGoalMinutes',
+          'currentStudyMinutes',
+          'speechPlaybackRate',
+          'useManglishTransliteration',
+          'dailyStudyReminder',
+          'role',
+          'tutorCefrLevel',
+          'tutorCredentialNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() <= 128 &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 100 &&
+        data.email is string &&
+        data.email.size() <= 160 &&
+        data.level is string &&
+        data.level.size() >= 1 &&
+        data.level.size() <= 40 &&
+        data.targetExam is string &&
+        data.targetExam.size() >= 1 &&
+        data.targetExam.size() <= 80 &&
+        data.nativeLanguageCode is string &&
+        data.nativeLanguageCode.size() >= 2 &&
+        data.nativeLanguageCode.size() <= 16 &&
+        data.nativeLanguageCode.matches('^[a-zA-Z\\-]+$') &&
+        data.nativeLanguageName is string &&
+        data.nativeLanguageName.size() >= 1 &&
+        data.nativeLanguageName.size() <= 64 &&
+        (!('country' in data) || (data.country is string && data.country.size() <= 80)) &&
+        (!('stateRegion' in data) || (data.stateRegion is string && data.stateRegion.size() <= 80)) &&
+        (!('avatarId' in data) || (data.avatarId is string && data.avatarId.size() <= 48 && data.avatarId.matches('^[a-zA-Z0-9_\\-]+$'))) &&
+        (!('streakDays' in data) || (data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000)) &&
+        (!('bestStreakDays' in data) || (data.bestStreakDays is int && data.bestStreakDays >= 0 && data.bestStreakDays <= 10000)) &&
+        (!('wordsLearned' in data) || (data.wordsLearned is int && data.wordsLearned >= 0 && data.wordsLearned <= 100000)) &&
+        (!('completedLessons' in data) || (data.completedLessons is int && data.completedLessons >= 0 && data.completedLessons <= 10000)) &&
+        (!('dailyGoalMinutes' in data) || (data.dailyGoalMinutes is int && data.dailyGoalMinutes >= 5 && data.dailyGoalMinutes <= 180)) &&
+        (!('currentStudyMinutes' in data) || (data.currentStudyMinutes is int && data.currentStudyMinutes >= 0 && data.currentStudyMinutes <= 1000)) &&
+        (!('speechPlaybackRate' in data) || (data.speechPlaybackRate is number && data.speechPlaybackRate >= 0.5 && data.speechPlaybackRate <= 2.0)) &&
+        (!('useManglishTransliteration' in data) || data.useManglishTransliteration is bool) &&
+        (!('dailyStudyReminder' in data) || data.dailyStudyReminder is bool) &&
+        (!('role' in data) || (data.role is string && data.role in ['student', 'tutor'])) &&
+        (!('tutorCefrLevel' in data) || (data.tutorCefrLevel is string && data.tutorCefrLevel in ['B2', 'C1', 'C2'])) &&
+        (!('tutorCredentialNote' in data) || (data.tutorCredentialNote is string && data.tutorCredentialNote.size() <= 200)) &&
+        (!('role' in data) || data.role != 'tutor' || ('tutorCefrLevel' in data && data.tutorCefrLevel in ['B2', 'C1', 'C2'])) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTranslation(data, uid, translationId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'sourceGerman',
+          'english',
+          'nativeLanguageCode',
+          'nativeLanguageName',
+          'isFavorite',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'uid',
+          'sourceGerman',
+          'phonetic',
+          'english',
+          'englishGrammarNote',
+          'nativeLanguageCode',
+          'nativeLanguageName',
+          'nativeTranslation',
+          'nativeTransliteration',
+          'nativeCulturalNote',
+          'exampleGerman',
+          'exampleEnglish',
+          'exampleNative',
+          'isFavorite',
+          'createdAt'
+        ]) &&
+        data.id is string &&
+        data.id == translationId &&
+        data.id.size() <= 128 &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() <= 128 &&
+        data.sourceGerman is string &&
+        data.sourceGerman.size() >= 1 &&
+        data.sourceGerman.size() <= 600 &&
+        (!('phonetic' in data) || (data.phonetic is string && data.phonetic.size() <= 240)) &&
+        data.english is string &&
+        data.english.size() >= 1 &&
+        data.english.size() <= 800 &&
+        (!('englishGrammarNote' in data) || (data.englishGrammarNote is string && data.englishGrammarNote.size() <= 800)) &&
+        data.nativeLanguageCode is string &&
+        data.nativeLanguageCode.size() >= 2 &&
+        data.nativeLanguageCode.size() <= 16 &&
+        data.nativeLanguageName is string &&
+        data.nativeLanguageName.size() >= 1 &&
+        data.nativeLanguageName.size() <= 64 &&
+        (!('nativeTranslation' in data) || (data.nativeTranslation is string && data.nativeTranslation.size() <= 800)) &&
+        (!('nativeTransliteration' in data) || (data.nativeTransliteration is string && data.nativeTransliteration.size() <= 800)) &&
+        (!('nativeCulturalNote' in data) || (data.nativeCulturalNote is string && data.nativeCulturalNote.size() <= 800)) &&
+        (!('exampleGerman' in data) || (data.exampleGerman is string && data.exampleGerman.size() <= 600)) &&
+        (!('exampleEnglish' in data) || (data.exampleEnglish is string && data.exampleEnglish.size() <= 600)) &&
+        (!('exampleNative' in data) || (data.exampleNative is string && data.exampleNative.size() <= 600)) &&
+        data.isFavorite is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidVocabulary(data, uid, wordId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'german',
+          'english',
+          'level',
+          'isFavorite',
+          'isLearned',
+          'needsPractice',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'uid',
+          'german',
+          'article',
+          'plural',
+          'ipa',
+          'english',
+          'nativeLanguageCode',
+          'nativeMeaning',
+          'exampleGerman',
+          'exampleEnglish',
+          'exampleNative',
+          'category',
+          'level',
+          'isVerb',
+          'isFavorite',
+          'isLearned',
+          'needsPractice',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == wordId &&
+        data.id.size() <= 128 &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() <= 128 &&
+        data.german is string &&
+        data.german.size() >= 1 &&
+        data.german.size() <= 200 &&
+        (!('article' in data) || (data.article is string && data.article.size() <= 16)) &&
+        (!('plural' in data) || (data.plural is string && data.plural.size() <= 120)) &&
+        (!('ipa' in data) || (data.ipa is string && data.ipa.size() <= 160)) &&
+        data.english is string &&
+        data.english.size() >= 1 &&
+        data.english.size() <= 300 &&
+        (!('nativeLanguageCode' in data) || (data.nativeLanguageCode is string && data.nativeLanguageCode.size() <= 16)) &&
+        (!('nativeMeaning' in data) || (data.nativeMeaning is string && data.nativeMeaning.size() <= 300)) &&
+        (!('exampleGerman' in data) || (data.exampleGerman is string && data.exampleGerman.size() <= 400)) &&
+        (!('exampleEnglish' in data) || (data.exampleEnglish is string && data.exampleEnglish.size() <= 400)) &&
+        (!('exampleNative' in data) || (data.exampleNative is string && data.exampleNative.size() <= 400)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 64)) &&
+        data.level is string &&
+        data.level.size() >= 1 &&
+        data.level.size() <= 16 &&
+        (!('isVerb' in data) || data.isVerb is bool) &&
+        data.isFavorite is bool &&
+        data.isLearned is bool &&
+        data.needsPractice is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidExamAttempt(data, uid, attemptId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'examTitle',
+          'score',
+          'maxScore',
+          'passed',
+          'completedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'uid',
+          'examTitle',
+          'score',
+          'maxScore',
+          'passed',
+          'completedAt'
+        ]) &&
+        data.id is string &&
+        data.id == attemptId &&
+        data.id.size() <= 128 &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() <= 128 &&
+        data.examTitle is string &&
+        data.examTitle.size() >= 1 &&
+        data.examTitle.size() <= 120 &&
+        data.score is int &&
+        data.score >= 0 &&
+        data.maxScore is int &&
+        data.maxScore > 0 &&
+        data.score <= data.maxScore &&
+        data.passed is bool &&
+        data.completedAt is timestamp;
+    }
+
+    function isValidFunZoneProgress(data, uid, entryId) {
+      return data.keys().hasAll([
+          'id',
+          'uid',
+          'totalXp',
+          'gamesCompleted',
+          'bestScorePctByGame',
+          'playedGameIds',
+          'totalSecondsPlayed',
+          'completedMusicIds',
+          'completedVideoIds',
+          'dailyDateKey',
+          'completedDailyActivityIds',
+          'dailyGamesCompletedToday',
+          'dailyMediaCompletedToday',
+          'dailySecondsToday',
+          'claimedChallengeIds',
+          'unlockedBadgeIds',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'uid',
+          'totalXp',
+          'gamesCompleted',
+          'bestScorePctByGame',
+          'playedGameIds',
+          'totalSecondsPlayed',
+          'completedMusicIds',
+          'completedVideoIds',
+          'dailyDateKey',
+          'completedDailyActivityIds',
+          'dailyGamesCompletedToday',
+          'dailyMediaCompletedToday',
+          'dailySecondsToday',
+          'claimedChallengeIds',
+          'unlockedBadgeIds',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == entryId &&
+        data.id.size() <= 128 &&
+        data.uid is string &&
+        data.uid == uid &&
+        data.uid.size() <= 128 &&
+        data.totalXp is int &&
+        data.totalXp >= 0 &&
+        data.totalXp <= 1000000 &&
+        data.gamesCompleted is int &&
+        data.gamesCompleted >= 0 &&
+        data.gamesCompleted <= 100000 &&
+        data.bestScorePctByGame is map &&
+        data.bestScorePctByGame.size() <= 12 &&
+        data.bestScorePctByGame.keys().hasOnly([
+          'word_match',
+          'word_scramble',
+          'article_challenge',
+          'picture_quiz',
+          'sentence_builder',
+          'listening_challenge',
+          'speed_challenge',
+          'memory_cards'
+        ]) &&
+        data.playedGameIds is list &&
+        data.playedGameIds.size() <= 12 &&
+        data.playedGameIds.hasOnly([
+          'word_match',
+          'word_scramble',
+          'article_challenge',
+          'picture_quiz',
+          'sentence_builder',
+          'listening_challenge',
+          'speed_challenge',
+          'memory_cards'
+        ]) &&
+        data.totalSecondsPlayed is int &&
+        data.totalSecondsPlayed >= 0 &&
+        data.totalSecondsPlayed <= 10000000 &&
+        data.completedMusicIds is list &&
+        data.completedMusicIds.size() <= 30 &&
+        (data.completedMusicIds.size() == 0 || (data.completedMusicIds[0] is string && data.completedMusicIds[0].size() <= 64)) &&
+        data.completedVideoIds is list &&
+        data.completedVideoIds.size() <= 30 &&
+        (data.completedVideoIds.size() == 0 || (data.completedVideoIds[0] is string && data.completedVideoIds[0].size() <= 64)) &&
+        data.dailyDateKey is string &&
+        data.dailyDateKey.size() >= 8 &&
+        data.dailyDateKey.size() <= 16 &&
+        data.dailyDateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.completedDailyActivityIds is list &&
+        data.completedDailyActivityIds.size() <= 20 &&
+        (data.completedDailyActivityIds.size() == 0 || (data.completedDailyActivityIds[0] is string && data.completedDailyActivityIds[0].size() <= 64)) &&
+        data.dailyGamesCompletedToday is int &&
+        data.dailyGamesCompletedToday >= 0 &&
+        data.dailyGamesCompletedToday <= 1000 &&
+        data.dailyMediaCompletedToday is int &&
+        data.dailyMediaCompletedToday >= 0 &&
+        data.dailyMediaCompletedToday <= 1000 &&
+        data.dailySecondsToday is int &&
+        data.dailySecondsToday >= 0 &&
+        data.dailySecondsToday <= 86400 &&
+        data.claimedChallengeIds is list &&
+        data.claimedChallengeIds.size() <= 10 &&
+        (data.claimedChallengeIds.size() == 0 || (data.claimedChallengeIds[0] is string && data.claimedChallengeIds[0].size() <= 64)) &&
+        data.unlockedBadgeIds is list &&
+        data.unlockedBadgeIds.size() <= 20 &&
+        (data.unlockedBadgeIds.size() == 0 || (data.unlockedBadgeIds[0] is string && data.unlockedBadgeIds[0].size() <= 64)) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFriendsMessage(data, messageId) {
+      return data.keys().hasAll([
+          'id',
+          'authorUid',
+          'anonymousHandle',
+          'avatarId',
+          'cefrLevel',
+          'channelId',
+          'messageText',
+          'reportCount',
+          'reportedByUids',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'authorUid',
+          'anonymousHandle',
+          'avatarId',
+          'cefrLevel',
+          'channelId',
+          'messageText',
+          'reportCount',
+          'reportedByUids',
+          'createdAt'
+        ]) &&
+        data.id is string &&
+        data.id == messageId &&
+        data.id.size() <= 128 &&
+        data.authorUid is string &&
+        data.authorUid.size() > 0 &&
+        data.authorUid.size() <= 128 &&
+        data.authorUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.anonymousHandle is string &&
+        data.anonymousHandle.size() >= 5 &&
+        data.anonymousHandle.size() <= 32 &&
+        data.anonymousHandle.matches('^GermanLearner_[0-9]{3,4}$') &&
+        data.avatarId is string &&
+        data.avatarId.size() >= 1 &&
+        data.avatarId.size() <= 48 &&
+        data.avatarId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.cefrLevel is string &&
+        data.cefrLevel in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] &&
+        data.channelId is string &&
+        data.channelId in ['all', 'a1_a2', 'b1_c2'] &&
+        data.messageText is string &&
+        data.messageText.size() >= 1 &&
+        data.messageText.size() <= 500 &&
+        data.reportCount is int &&
+        data.reportCount >= 0 &&
+        data.reportCount <= 1000 &&
+        data.reportedByUids is list &&
+        data.reportedByUids.size() <= 50 &&
+        (data.reportedByUids.size() == 0 || (data.reportedByUids[0] is string && data.reportedByUids[0].size() <= 128)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTutorBooking(data, uid, bookingId) {
+      return data.keys().hasAll([
+          'id',
+          'tutorUid',
+          'studentUid',
+          'serviceType',
+          'grossAmountCents',
+          'platformFeeCents',
+          'netAmountCents',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'tutorUid',
+          'studentUid',
+          'studentName',
+          'serviceType',
+          'grossAmountCents',
+          'platformFeeCents',
+          'netAmountCents',
+          'status',
+          'sessionTimeLabel',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id == bookingId &&
+        data.id.size() <= 128 &&
+        data.tutorUid is string &&
+        data.tutorUid == uid &&
+        data.tutorUid.size() <= 128 &&
+        data.studentUid is string &&
+        data.studentUid.size() <= 128 &&
+        (!('studentName' in data) || (data.studentName is string && data.studentName.size() <= 100)) &&
+        data.serviceType is string &&
+        data.serviceType in ['doubt_session', 'speaking_practice', 'async_writing_review', 'exam_prep'] &&
+        data.grossAmountCents is int &&
+        data.grossAmountCents >= 0 &&
+        data.grossAmountCents <= 1000000 &&
+        data.platformFeeCents is int &&
+        data.platformFeeCents >= 0 &&
+        data.platformFeeCents <= 1000000 &&
+        data.netAmountCents is int &&
+        data.netAmountCents >= 0 &&
+        data.netAmountCents <= 1000000 &&
+        data.status is string &&
+        data.status in ['pending', 'upcoming', 'completed', 'cancelled'] &&
+        (!('sessionTimeLabel' in data) || (data.sessionTimeLabel is string && data.sessionTimeLabel.size() <= 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTutorPayout(data, uid, payoutId) {
+      return data.keys().hasAll([
+          'id',
+          'tutorUid',
+          'amountCents',
+          'method',
+          'status',
+          'requestedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'tutorUid',
+          'amountCents',
+          'method',
+          'status',
+          'requestedAt',
+          'paidAt'
+        ]) &&
+        data.id is string &&
+        data.id == payoutId &&
+        data.id.size() <= 128 &&
+        data.tutorUid is string &&
+        data.tutorUid == uid &&
+        data.tutorUid.size() <= 128 &&
+        data.amountCents is int &&
+        data.amountCents >= 1000 && // Min $10.00 threshold
+        data.amountCents <= 10000000 &&
+        data.method is string &&
+        data.method in ['bank_transfer', 'paypal', 'upi'] &&
+        data.status is string &&
+        data.status in ['pending', 'cleared', 'paid_out'] &&
+        data.requestedAt is timestamp &&
+        (!('paidAt' in data) || data.paidAt is timestamp);
+    }
+
+    match /users/{uid} {
+      allow get: if isValidId(uid) && isVerifiedOwner(uid);
+
+      allow create: if isValidId(uid) &&
+        isVerifiedOwner(uid) &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(uid) &&
+        isVerifiedOwner(uid) &&
+        resource != null &&
+        isValidUserProfile(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'level',
+            'targetExam',
+            'nativeLanguageCode',
+            'nativeLanguageName',
+            'country',
+            'stateRegion',
+            'avatarId',
+            'streakDays',
+            'bestStreakDays',
+            'wordsLearned',
+            'completedLessons',
+            'dailyGoalMinutes',
+            'currentStudyMinutes',
+            'speechPlaybackRate',
+            'useManglishTransliteration',
+            'dailyStudyReminder',
+            'role',
+            'tutorCefrLevel',
+            'tutorCredentialNote',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      match /translations/{translationId} {
+        allow get: if isValidId(uid) && isValidId(translationId) && isVerifiedOwner(uid) && parentUserExists(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(uid) &&
+          isValidId(translationId) &&
+          isVerifiedOwner(uid) &&
+          isValidTranslation(incoming(), uid, translationId) &&
+          parentUserExists(uid) &&
+          incoming().createdAt == request.time;
+
+        allow update: if isValidId(uid) &&
+          isValidId(translationId) &&
+          isVerifiedOwner(uid) &&
+          resource != null &&
+          isValidTranslation(incoming(), uid, translationId) &&
+          parentUserExists(uid) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite']);
+
+        allow delete: if isValidId(uid) &&
+          isValidId(translationId) &&
+          isVerifiedOwner(uid) &&
+          parentUserExists(uid);
+      }
+
+      match /vocabulary/{wordId} {
+        allow get: if isValidId(uid) && isValidId(wordId) && isVerifiedOwner(uid) && parentUserExists(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(uid) &&
+          isValidId(wordId) &&
+          isVerifiedOwner(uid) &&
+          isValidVocabulary(incoming(), uid, wordId) &&
+          parentUserExists(uid) &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(uid) &&
+          isValidId(wordId) &&
+          isVerifiedOwner(uid) &&
+          resource != null &&
+          isValidVocabulary(incoming(), uid, wordId) &&
+          parentUserExists(uid) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'isFavorite',
+            'isLearned',
+            'needsPractice',
+            'nativeLanguageCode',
+            'nativeMeaning',
+            'exampleNative',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(uid) &&
+          isValidId(wordId) &&
+          isVerifiedOwner(uid) &&
+          parentUserExists(uid);
+      }
+
+      match /exam_attempts/{attemptId} {
+        allow get: if isValidId(uid) && isValidId(attemptId) && isVerifiedOwner(uid) && parentUserExists(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(uid) &&
+          isValidId(attemptId) &&
+          isVerifiedOwner(uid) &&
+          isValidExamAttempt(incoming(), uid, attemptId) &&
+          parentUserExists(uid) &&
+          incoming().completedAt == request.time;
+
+        allow update, delete: if false;
+      }
+
+      match /fun_zone/{entryId} {
+        allow get: if isValidId(uid) && isValidId(entryId) && isVerifiedOwner(uid) && parentUserExists(uid);
+        allow list: if isValidId(uid) && isVerifiedOwner(uid) && resource.data.uid == request.auth.uid;
+
+        allow create: if isValidId(uid) &&
+          isValidId(entryId) &&
+          isVerifiedOwner(uid) &&
+          isValidFunZoneProgress(incoming(), uid, entryId) &&
+          parentUserExists(uid) &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isValidId(uid) &&
+          isValidId(entryId) &&
+          isVerifiedOwner(uid) &&
+          resource != null &&
+          isValidFunZoneProgress(incoming(), uid, entryId) &&
+          parentUserExists(uid) &&
+          incoming().uid == existing().uid &&
+          incoming().id == existing().id &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'totalXp',
+            'gamesCompleted',
+            'bestScorePctByGame',
+            'playedGameIds',
+            'totalSecondsPlayed',
+            'completedMusicIds',
+            'completedVideoIds',
+            'dailyDateKey',
+            'completedDailyActivityIds',
+            'dailyGamesCompletedToday',
+            'dailyMediaCompletedToday',
+            'dailySecondsToday',
+            'claimedChallengeIds',
+            'unlockedBadgeIds',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(uid) &&
+          isValidId(entryId) &&
+          isVerifiedOwner(uid) &&
+          parentUserExists(uid);
+      }
+
+      match /tutor_bookings/{bookingId} {
+        allow get, list: if isValidId(uid) && isVerifiedOwner(uid) && parentUserExists(uid);
+        allow create: if isValidId(uid) &&
+          isValidId(bookingId) &&
+          isVerifiedOwner(uid) &&
+          isValidTutorBooking(incoming(), uid, bookingId) &&
+          parentUserExists(uid) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+        allow update: if isValidId(uid) &&
+          isValidId(bookingId) &&
+          isVerifiedOwner(uid) &&
+          resource != null &&
+          isValidTutorBooking(incoming(), uid, bookingId) &&
+          parentUserExists(uid) &&
+          incoming().tutorUid == existing().tutorUid &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(uid) && isValidId(bookingId) && isVerifiedOwner(uid) && parentUserExists(uid);
+      }
+
+      match /tutor_payouts/{payoutId} {
+        allow get, list: if isValidId(uid) && isVerifiedOwner(uid) && parentUserExists(uid);
+        allow create: if isValidId(uid) &&
+          isValidId(payoutId) &&
+          isVerifiedOwner(uid) &&
+          isValidTutorPayout(incoming(), uid, payoutId) &&
+          parentUserExists(uid) &&
+          incoming().requestedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    match /friends_zone_messages/{messageId} {
+      allow get: if isValidId(messageId) &&
+        isVerifiedMember() &&
+        parentUserExists(request.auth.uid);
+
+      allow list: if isVerifiedMember() &&
+        resource.data.channelId in ['all', 'a1_a2', 'b1_c2'];
+
+      allow create: if isValidId(messageId) &&
+        isVerifiedMember() &&
+        isValidFriendsMessage(incoming(), messageId) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().reportCount == 0 &&
+        incoming().reportedByUids.size() == 0 &&
+        parentUserExists(request.auth.uid) &&
+        incoming().createdAt == request.time;
+
+      allow update: if isValidId(messageId) &&
+        isVerifiedMember() &&
+        resource != null &&
+        isValidFriendsMessage(incoming(), messageId) &&
+        parentUserExists(request.auth.uid) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().id == existing().id &&
+        incoming().anonymousHandle == existing().anonymousHandle &&
+        incoming().avatarId == existing().avatarId &&
+        incoming().cefrLevel == existing().cefrLevel &&
+        incoming().channelId == existing().channelId &&
+        incoming().messageText == existing().messageText &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['reportCount', 'reportedByUids']) &&
+        incoming().reportCount == existing().reportCount + 1 &&
+        !(request.auth.uid in existing().reportedByUids) &&
+        request.auth.uid in incoming().reportedByUids &&
+        incoming().reportedByUids.size() == existing().reportedByUids.size() + 1;
+
+      allow delete: if isValidId(messageId) &&
+        resource != null &&
+        isVerifiedOwner(existing().authorUid) &&
+        parentUserExists(request.auth.uid);
+    }
+  }
+}

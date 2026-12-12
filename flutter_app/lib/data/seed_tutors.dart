@@ -1,0 +1,303 @@
+import '../models/klara_models.dart';
+
+const List<KlaraScenario> klaraScenarios = [
+  KlaraScenario(
+    id: 'free_chat',
+    title: 'Free Chat with Klara',
+    subtitle: 'Open friendly conversation in German (supports English & mixed greetings)',
+    starterGerman: 'Hallo! Ich bin Klara. Wie geht es dir heute? Worüber möchtest du sprechen?',
+    starterIpa: '/ˈhaloː ɪç bɪn ˈklaːʁa viː ɡeːt ɛs diːɐ̯ ˈhɔɪ̯tə/',
+    starterEnglish: 'Hello! I am Klara. How are you today? What would you like to talk about?',
+    suggestedReplies: [
+      KlaraSuggestedReply(german: 'Hallo Klara! Mir geht es gut, danke.', english: 'Hello Klara! I am doing well, thanks.'),
+      KlaraSuggestedReply(german: 'Ich lerne heute das Alphabet und Zahlen.', english: 'Today I am learning the alphabet and numbers.'),
+    ],
+  ),
+  KlaraScenario(
+    id: 'cafe',
+    title: 'Im Café bestellen',
+    subtitle: 'Order coffee & breakfast politely in Berlin',
+    starterGerman: 'Guten Morgen! Willkommen im Café Berlin. Was darf es heute für Sie sein?',
+    starterIpa: '/ˈɡuːtn̩ ˈmɔʁɡn̩ vɪlˈkɔmən ɪm kaˈfeː bɛɐ̯ˈliːn/',
+    starterEnglish: 'Good morning! Welcome to Café Berlin. What can I get for you today?',
+    suggestedReplies: [
+      KlaraSuggestedReply(german: 'Ich hätte gern einen Kaffee mit Milch, bitte.', english: 'I would like a coffee with milk, please.'),
+      KlaraSuggestedReply(german: 'Was empfehlen Sie zum Frühstück?', english: 'What do you recommend for breakfast?'),
+    ],
+  ),
+  KlaraScenario(
+    id: 'station',
+    title: 'Am Bahnhof München',
+    subtitle: 'Ask about platforms, tickets & transfers',
+    starterGerman: 'Hallo! Brauchen Sie Hilfe mit Ihrer Fahrkarte oder Ihrem Gleis?',
+    starterIpa: '/ˈhaloː ˈbʁaʊ̯xn̩ ziː ˈhɪlfə/',
+    starterEnglish: 'Hello! Do you need help with your ticket or platform?',
+    suggestedReplies: [
+      KlaraSuggestedReply(german: 'Auf welchem Gleis fährt der Zug nach Berlin?', english: 'Which platform does the train to Berlin leave from?'),
+      KlaraSuggestedReply(german: 'Muss ich unterwegs umsteigen?', english: 'Do I have to transfer on the way?'),
+    ],
+  ),
+  KlaraScenario(
+    id: 'doctor',
+    title: 'In der Arztpraxis',
+    subtitle: 'Schedule appointments & describe symptoms',
+    starterGerman: 'Guten Tag, Praxis Dr. Weber! Wie kann ich Ihnen heute helfen?',
+    starterIpa: '/ˈɡuːtn̩ taːk ˈpʁaksɪs/',
+    starterEnglish: "Good day, Dr. Weber's clinic! How can I help you today?",
+    suggestedReplies: [
+      KlaraSuggestedReply(german: 'Ich möchte bitte einen Termin vereinbaren.', english: 'I would like to make an appointment, please.'),
+      KlaraSuggestedReply(german: 'Mir tut seit gestern der Kopf weh.', english: 'My head has been hurting since yesterday.'),
+    ],
+  ),
+  KlaraScenario(
+    id: 'smalltalk',
+    title: 'Small Talk in Berlin',
+    subtitle: 'Chat casually about hobbies, weather & weekend plans',
+    starterGerman: 'Hey! Schönes Wetter heute in Berlin, oder? Was machst du am Wochenende?',
+    starterIpa: '/heɪ̯ ˈʃøːnəs ˈvɛtɐ ˈhɔɪ̯tə/',
+    starterEnglish: 'Hey! Lovely weather today in Berlin, right? What are you doing this weekend?',
+    suggestedReplies: [
+      KlaraSuggestedReply(german: 'Ich treffe meine Freunde im Park.', english: 'I am meeting my friends in the park.'),
+      KlaraSuggestedReply(german: 'Ich lerne Deutsch und koche zu Hause.', english: 'I study German and cook at home.'),
+    ],
+  ),
+];
+
+const List<GrammarTopic> hannahGrammarTopics = [
+  GrammarTopic(
+    id: 'nominativ',
+    title: '1. Nominativ · The Subject Case',
+    shortTitle: 'Nominativ',
+    level: 'A1',
+    summary: 'Nominativ identifies who or what performs the action in a sentence.',
+    rulePattern: 'der (m) · die (f) · das (n) · die (pl)',
+    englishInsight: 'Whenever a noun is the subject (doing the verb) or comes after "sein" (is/are), stay in Nominativ.',
+    examples: [
+      GrammarExampleItem(german: 'Der Kaffee ist heiß.', english: 'The coffee is hot.', highlight: 'Der'),
+      GrammarExampleItem(german: 'Das Frühstück schmeckt gut.', english: 'The breakfast tastes good.', highlight: 'Das'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'nom_1',
+        sentence: '___ Zug nach München kommt pünktlich an.',
+        english: 'The train to Munich arrives on time.',
+        options: ['Der', 'Den', 'Dem'],
+        correctIndex: 0,
+        explanation: '"der Zug" is the masculine subject doing the arriving -> Nominativ "Der".',
+      ),
+      GrammarActivityQuestion(
+        id: 'nom_2',
+        sentence: 'Das ist ___ neue Lehrerin aus Hamburg.',
+        english: 'That is a new teacher (f) from Hamburg.',
+        options: ['ein', 'eine', 'einen'],
+        correctIndex: 1,
+        explanation: 'After "sein" (ist), nouns stay in Nominativ -> feminine uses "eine".',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'all_4_cases',
+    title: '2. All 4 Cases Overview Matrix',
+    shortTitle: 'All 4 Cases',
+    level: 'A1–A2',
+    summary: 'See how articles shift across Nominativ, Akkusativ, Dativ, and Genitiv.',
+    rulePattern: 'Masc shifts every case: der -> den -> dem -> des',
+    englishInsight: 'Only masculine singular changes in Akkusativ (der -> den). In Dativ, look for the -m/-r/-n pattern!',
+    examples: [
+      GrammarExampleItem(german: 'Ich sehe den Freund meines Bruders.', english: 'I see the friend of my brother.', highlight: 'den / meines'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'c4_1',
+        sentence: 'Ich trinke morgens ___ schwarzen Kaffee.',
+        english: 'I drink black coffee (m) in the morning.',
+        options: ['der', 'den', 'dem'],
+        correctIndex: 1,
+        explanation: 'Direct object of "trinke" (Akkusativ) -> masculine "der" shifts to "den".',
+      ),
+      GrammarActivityQuestion(
+        id: 'c4_2',
+        sentence: 'Der Lehrer hilft ___ Schüler bei der Aufgabe.',
+        english: 'The teacher helps the student (m) with the task.',
+        options: ['der', 'den', 'dem'],
+        correctIndex: 2,
+        explanation: '"helfen" always takes Dativ -> masculine "der" becomes "dem".',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'akkusativ_dativ',
+    title: '3. Akkusativ & Dativ Prepositions',
+    shortTitle: 'Akk & Dativ',
+    level: 'A1–A2',
+    summary: 'Direct objects (Akkusativ) vs. indirect recipients & Dativ verbs (helfen, danken, gehören).',
+    rulePattern: 'Akk: für/ohne/durch/gegen | Dat: mit/nach/bei/seit/von/zu',
+    englishInsight: 'Ask "Whom/What?" for Akkusativ and "To whom / For whom?" for Dativ.',
+    examples: [
+      GrammarExampleItem(german: 'Ich fahre mit dem Zug nach Berlin.', english: 'I travel by train to Berlin.', highlight: 'mit dem'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'ad_1',
+        sentence: 'Ich fahre jeden Morgen mit ___ Bus zur Arbeit.',
+        english: 'I go to work by bus every morning.',
+        options: ['der', 'den', 'dem'],
+        correctIndex: 2,
+        explanation: '"mit" always triggers Dativ -> "der Bus" becomes "dem Bus".',
+      ),
+      GrammarActivityQuestion(
+        id: 'ad_2',
+        sentence: 'Dieses Geschenk ist für ___ Bruder.',
+        english: 'This gift is for my brother.',
+        options: ['meinen', 'meinem', 'mein'],
+        correctIndex: 0,
+        explanation: '"für" always requires Akkusativ -> "meinen Bruder".',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'familie_plurals',
+    title: '4. Familie, Plurals & Possessives',
+    shortTitle: 'Plurals',
+    level: 'A1',
+    summary: 'How German nouns form plurals (-e, -er, -en, -s, Umlaut) and pair with mein/dein/unser.',
+    rulePattern: 'meine Eltern · deine Geschwister · unsere Kinder',
+    englishInsight: 'In plural Dativ, nouns add "-n" unless they already end in -n or -s (mit meinen Kindern).',
+    examples: [
+      GrammarExampleItem(german: 'Wir spielen mit den Kindern im Park.', english: 'We play with the children in the park.', highlight: 'den Kindern'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'pl_1',
+        sentence: 'Ich telefoniere oft mit meinen ___.',
+        english: 'I often call my parents.',
+        options: ['Elter', 'Eltern', 'Elternen'],
+        correctIndex: 1,
+        explanation: '"die Eltern" already ends in -n and takes no extra ending.',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'wetter_zeit',
+    title: '5. Wetter, Zeit & Inversion (V2)',
+    shortTitle: 'V2 & Zeit',
+    level: 'A1–A2',
+    summary: 'When time or weather starts the sentence, the verb stays in Position 2 and the subject swaps behind it.',
+    rulePattern: 'Heute regnet es. · Um acht Uhr beginnt der Kurs.',
+    englishInsight: 'English says "Today it rains", whereas German puts the verb BEFORE "es": "Heute regnet es".',
+    examples: [
+      GrammarExampleItem(german: 'Morgen fahren wir nach München.', english: 'Tomorrow we travel to Munich.', highlight: 'fahren wir'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'wz_1',
+        sentence: 'Am Wochenende ___ meine Familie ans Meer.',
+        english: 'On the weekend my family travels to the sea.',
+        options: ['fährt', 'fahren', 'wir fahren'],
+        correctIndex: 0,
+        explanation: 'Subject "meine Familie" is 3rd-person singular -> verb "fährt" sits in Position 2.',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'modalverben',
+    title: '6. Modalverben Satzklammer',
+    shortTitle: 'Modal Verbs',
+    level: 'A1–A2',
+    summary: 'Conjugated modal verb in Position 2 sends the main infinitive verb to the very end.',
+    rulePattern: 'können · müssen · wollen · dürfen · möchten',
+    englishInsight: 'Build a German sentence bracket: "Ich möchte [einen Kaffee] bestellen."',
+    examples: [
+      GrammarExampleItem(german: 'Wir müssen um halb neun losfahren.', english: 'We have to depart at 8:30.', highlight: 'müssen ... losfahren'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'mv_1',
+        sentence: 'Kannst du mir bitte ein Glas Wasser ___?',
+        english: 'Can you please bring me a glass of water?',
+        options: ['bringst', 'bringen', 'bringt'],
+        correctIndex: 1,
+        explanation: 'With modal verb "kannst" in Position 2, the main verb goes at the end as infinitive "bringen".',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'trennbare_verben',
+    title: '7. Trennbare Verben',
+    shortTitle: 'Separable Verbs',
+    level: 'A2',
+    summary: 'Verbs like ankommen, aufstehen, einkaufen split their prefix to the end of main clauses.',
+    rulePattern: 'Der Zug kommt um 10 Uhr an.',
+    englishInsight: 'Like English phrasal verbs ("stand up"), the prefix travels to the sentence boundary.',
+    examples: [
+      GrammarExampleItem(german: 'Ich stehe jeden Tag um sechs Uhr auf.', english: 'I get up every day at six.', highlight: 'stehe ... auf'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'tv_1',
+        sentence: 'Wann kaufst du heute im Supermarkt ___?',
+        english: 'When are you shopping at the supermarket today?',
+        options: ['ein', 'auf', 'mit'],
+        correctIndex: 0,
+        explanation: '"einkaufen" splits into "kaufst ... ein".',
+      ),
+    ],
+  ),
+  GrammarTopic(
+    id: 'nebensatz_v2',
+    title: '8. Nebensatz (weil, dass, obwohl)',
+    shortTitle: 'Subordinate',
+    level: 'B1–B2',
+    summary: 'Subordinating conjunctions send the conjugated verb to the end of the subordinate clause.',
+    rulePattern: 'Ich bleibe zu Hause, weil es stark regnet.',
+    englishInsight: 'Remember: after "weil", push the conjugated verb all the way to the period or comma.',
+    examples: [
+      GrammarExampleItem(german: 'Obwohl es spät ist, lerne ich weiter.', english: 'Although it is late, I keep studying.', highlight: 'spät ist'),
+    ],
+    activities: [
+      GrammarActivityQuestion(
+        id: 'ns_1',
+        sentence: 'Er lernt täglich Deutsch, weil er in Wien studieren ___.',
+        english: 'He studies German daily because he wants to study in Vienna.',
+        options: ['will', 'will er', 'wollen'],
+        correctIndex: 0,
+        explanation: 'In a "weil" clause, the finite verb "will" stands at the very end.',
+      ),
+    ],
+  ),
+];
+
+const List<PronunciationPromptItem> pronunciationPrompts = [
+  PronunciationPromptItem(
+    id: 'pron_cafe',
+    level: 'A1',
+    german: 'Guten Morgen! Ich hätte gern einen Kaffee mit Milch.',
+    phonetic: '/ˈɡuːtn̩ ˈmɔʁɡn̩ ɪç ˈhɛtə ɡɛʁn ˈaɪ̯nən ˈkafe mɪt mɪlç/',
+    english: 'Good morning! I would like a coffee with milk.',
+    focusTip: 'Round your lips on "ä" in hätte and keep final "-ch" in Milch soft.',
+  ),
+  PronunciationPromptItem(
+    id: 'pron_street',
+    level: 'A1',
+    german: 'Entschuldigung, wo ist die nächste Bäckerei in dieser Straße?',
+    phonetic: '/ɛntˈʃʊldɪɡʊŋ voː ɪst diː ˈnɛːçstə bɛkəˈʁaɪ̯ ɪn ˈdiːzɐ ˈʃtʁaːsə/',
+    english: 'Excuse me, where is the nearest bakery on this street?',
+    focusTip: 'Pronounce "st" at the start of Straße as "sht", and "ß" as sharp "ss".',
+  ),
+  PronunciationPromptItem(
+    id: 'pron_fruehstueck',
+    level: 'A2',
+    german: 'Zum Frühstück essen wir frisches Brot und trinken Orangensaft.',
+    phonetic: '/t͡sʊm ˈfʁyːʃtʏk ˈɛsn̩ viːɐ̯ ˈfʁɪʃəs bʁoːt/',
+    english: 'For breakfast we eat fresh bread and drink orange juice.',
+    focusTip: 'Keep "ü" tense in Frühstück (shape lips for "oo", say "ee").',
+  ),
+  PronunciationPromptItem(
+    id: 'pron_b1',
+    level: 'B1',
+    german: 'Könnten Sie mir bitte erklären, auf welchem Gleis der Zug abfährt?',
+    phonetic: '/ˈkœntn̩ ziː miːɐ̯ ˈbɪtə ɛɐ̯ˈklɛːʁən/',
+    english: 'Could you please explain to me which platform the train departs from?',
+    focusTip: 'Articulate rounded "ö" in Könnten and clear "ei" in Gleis.',
+  ),
+];

@@ -1,0 +1,6 @@
+{
+  "name": "DeutschMate",
+  "description": "German language learning studio with bilingual and native-language Smart Translator, adaptive dashboard, AI Tutor, and real voice pronunciation assessment.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

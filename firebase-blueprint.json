@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile storing CEFR progress, study goals, optional location, and selected native language preference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "level": { "type": "string", "maxLength": 40 },
+        "targetExam": { "type": "string", "maxLength": 80 },
+        "nativeLanguageCode": { "type": "string", "minLength": 2, "maxLength": 16, "pattern": "^[a-zA-Z\\-]+$" },
+        "nativeLanguageName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "country": { "type": "string", "maxLength": 80 },
+        "stateRegion": { "type": "string", "maxLength": 80 },
+        "avatarId": { "type": "string", "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "streakDays": { "type": "integer" },
+        "bestStreakDays": { "type": "integer" },
+        "wordsLearned": { "type": "integer" },
+        "completedLessons": { "type": "integer" },
+        "dailyGoalMinutes": { "type": "integer" },
+        "currentStudyMinutes": { "type": "integer" },
+        "speechPlaybackRate": { "type": "number" },
+        "useManglishTransliteration": { "type": "boolean" },
+        "dailyStudyReminder": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["student", "tutor"] },
+        "tutorCefrLevel": { "type": "string", "enum": ["B2", "C1", "C2"] },
+        "tutorCredentialNote": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "level", "targetExam", "nativeLanguageCode", "nativeLanguageName", "createdAt", "updatedAt"]
+    },
+    "TranslationEntry": {
+      "title": "TranslationEntry",
+      "description": "Saved translation record containing German source, English reference, selected native language output, and example sentences.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceGerman": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "phonetic": { "type": "string", "maxLength": 240 },
+        "english": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "englishGrammarNote": { "type": "string", "maxLength": 800 },
+        "nativeLanguageCode": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "nativeLanguageName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "nativeTranslation": { "type": "string", "maxLength": 800 },
+        "nativeTransliteration": { "type": "string", "maxLength": 800 },
+        "nativeCulturalNote": { "type": "string", "maxLength": 800 },
+        "exampleGerman": { "type": "string", "maxLength": 600 },
+        "exampleEnglish": { "type": "string", "maxLength": 600 },
+        "exampleNative": { "type": "string", "maxLength": 600 },
+        "isFavorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "sourceGerman", "english", "nativeLanguageCode", "nativeLanguageName", "isFavorite", "createdAt"]
+    },
+    "VocabularyEntry": {
+      "title": "VocabularyEntry",
+      "description": "User vocabulary mastery state and custom words scoped to the authenticated UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "german": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "article": { "type": "string", "maxLength": 16 },
+        "plural": { "type": "string", "maxLength": 120 },
+        "ipa": { "type": "string", "maxLength": 160 },
+        "english": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "nativeLanguageCode": { "type": "string", "maxLength": 16 },
+        "nativeMeaning": { "type": "string", "maxLength": 300 },
+        "exampleGerman": { "type": "string", "maxLength": 400 },
+        "exampleEnglish": { "type": "string", "maxLength": 400 },
+        "exampleNative": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "maxLength": 64 },
+        "level": { "type": "string", "maxLength": 16 },
+        "isVerb": { "type": "boolean" },
+        "isFavorite": { "type": "boolean" },
+        "isLearned": { "type": "boolean" },
+        "needsPractice": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "german", "english", "level", "isFavorite", "isLearned", "needsPractice", "updatedAt"]
+    },
+    "ExamAttempt": {
+      "title": "ExamAttempt",
+      "description": "Completed practice exam attempt summary scoped to the authenticated learner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "examTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "score": { "type": "integer" },
+        "maxScore": { "type": "integer" },
+        "passed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "examTitle", "score", "maxScore", "passed", "completedAt"]
+    },
+    "FunZoneProgress": {
+      "title": "FunZoneProgress",
+      "description": "Learner Fun Zone XP, game best scores, media completion, daily challenge reset metrics, and badges scoped to UID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "totalXp": { "type": "integer" },
+        "gamesCompleted": { "type": "integer" },
+        "bestScorePctByGame": { "type": "object" },
+        "playedGameIds": { "type": "array" },
+        "totalSecondsPlayed": { "type": "integer" },
+        "completedMusicIds": { "type": "array" },
+        "completedVideoIds": { "type": "array" },
+        "dailyDateKey": { "type": "string", "minLength": 8, "maxLength": 16, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "completedDailyActivityIds": { "type": "array" },
+        "dailyGamesCompletedToday": { "type": "integer" },
+        "dailyMediaCompletedToday": { "type": "integer" },
+        "dailySecondsToday": { "type": "integer" },
+        "claimedChallengeIds": { "type": "array" },
+        "unlockedBadgeIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "uid",
+        "totalXp",
+        "gamesCompleted",
+        "bestScorePctByGame",
+        "playedGameIds",
+        "totalSecondsPlayed",
+        "completedMusicIds",
+        "completedVideoIds",
+        "dailyDateKey",
+        "completedDailyActivityIds",
+        "dailyGamesCompletedToday",
+        "dailyMediaCompletedToday",
+        "dailySecondsToday",
+        "claimedChallengeIds",
+        "unlockedBadgeIds",
+        "updatedAt"
+      ]
+    },
+    "FriendsZoneMessage": {
+      "title": "FriendsZoneMessage",
+      "description": "Anonymous student study group message in Friends Zone without exposing PII such as email, phone, or real names.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "anonymousHandle": { "type": "string", "minLength": 5, "maxLength": 32, "pattern": "^GermanLearner_[0-9]{3,4}$" },
+        "avatarId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "cefrLevel": { "type": "string", "minLength": 2, "maxLength": 4, "enum": ["A1", "A2", "B1", "B2", "C1", "C2"] },
+        "channelId": { "type": "string", "minLength": 3, "maxLength": 16, "enum": ["all", "a1_a2", "b1_c2"] },
+        "messageText": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "reportCount": { "type": "integer" },
+        "reportedByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "anonymousHandle",
+        "avatarId",
+        "cefrLevel",
+        "channelId",
+        "messageText",
+        "reportCount",
+        "reportedByUids",
+        "createdAt"
+      ]
+    },
+    "TutorBooking": {
+      "title": "TutorBooking",
+      "description": "1-on-1 tutor session or async review booking for verified B2+ tutors with transparent fee breakdown.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 100 },
+        "serviceType": { "type": "string", "enum": ["doubt_session", "speaking_practice", "async_writing_review", "exam_prep"] },
+        "grossAmountCents": { "type": "integer" },
+        "platformFeeCents": { "type": "integer" },
+        "netAmountCents": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "upcoming", "completed", "cancelled"] },
+        "sessionTimeLabel": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tutorUid", "studentUid", "serviceType", "grossAmountCents", "platformFeeCents", "netAmountCents", "status", "createdAt", "updatedAt"]
+    },
+    "TutorPayout": {
+      "title": "TutorPayout",
+      "description": "Tutor earnings ledger and payout request record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tutorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountCents": { "type": "integer" },
+        "method": { "type": "string", "enum": ["bank_transfer", "paypal", "upi"] },
+        "status": { "type": "string", "enum": ["pending", "cleared", "paid_out"] },
+        "requestedAt": { "type": "string", "format": "date-time" },
+        "paidAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tutorUid", "amountCents", "method", "status", "requestedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Learner profile and native-language preference document."
+    },
+    "/users/{uid}/translations/{translationId}": {
+      "schema": { "$ref": "#/entities/TranslationEntry" },
+      "description": "User translation history and starred phrases."
+    },
+    "/users/{uid}/vocabulary/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabularyEntry" },
+      "description": "User vocabulary mastery status and custom flashcards."
+    },
+    "/users/{uid}/exam_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/ExamAttempt" },
+      "description": "Completed Goethe A1 mock exam attempts."
+    },
+    "/users/{uid}/fun_zone/{entryId}": {
+      "schema": { "$ref": "#/entities/FunZoneProgress" },
+      "description": "Fun Zone mini-games, music, video, daily challenges, and milestone badge progress."
+    },
+    "/friends_zone_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/FriendsZoneMessage" },
+      "description": "Anonymous student study group chat messages separated by level channels."
+    },
+    "/users/{uid}/tutor_bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/TutorBooking" },
+      "description": "1-on-1 sessions and async reviews booked for verified B2+ tutors."
+    },
+    "/users/{uid}/tutor_payouts/{payoutId}": {
+      "schema": { "$ref": "#/entities/TutorPayout" },
+      "description": "Tutor earnings ledger and payout requests."
+    }
+  }
+}
